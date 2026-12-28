@@ -54,7 +54,7 @@ function charger(secondes) {
 const serveur = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
-    if (url.pathname === '/sante') return json(res, 200, { etat: 'ok', version: theme.version });
+    if (url.pathname === '/sante') return json(res, 500, { etat: 'panne volontaire', version: theme.version });
     if (req.method === 'GET' && PAGES[url.pathname]) {
       if (url.pathname !== '/regie') await d.vue();
       res.writeHead(200, {
