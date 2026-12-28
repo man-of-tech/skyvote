@@ -1,0 +1,8 @@
+{
+  "start": "node server.js",
+  "port": 3000,
+  "healthCheckPath": "/sante",
+  "crons": [
+    { "name": "bilan-des-votes", "schedule": "*/5 * * * *", "command": "node scripts/bilan.js" }
+  ]
+}

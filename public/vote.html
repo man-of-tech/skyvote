@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyVote</title>
+<style>
+:root{--c:#891812}*{box-sizing:border-box}body{margin:0;font:18px/1.45 system-ui,sans-serif;background:#fbf7f1;color:#2a1512;min-height:100vh}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #f59e11;outline-offset:2px}
+main{max-width:520px;margin:0 auto;padding:28px 20px 40px}.marque{font-weight:700;color:var(--c)}h1{font-size:28px;line-height:1.2;margin:10px 0 22px}
+.choix{display:block;width:100%;text-align:left;margin:0 0 12px;padding:18px 20px;border:2px solid #e3d5c5;border-radius:12px;background:#fff;color:inherit;font-weight:600}
+.choix[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}#retour{min-height:28px;font-weight:600}.pied{color:#7a5f58;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<div class="marque">SkyVote <span id="version"></span></div>
+<h1 id="titre">Chargement…</h1>
+<div id="choix"></div>
+<p id="retour" role="status"></p>
+<p class="pied">Vous pouvez changer d’avis : seul votre dernier vote compte.</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+async function charger() {
+  try {
+    const e = await (await fetch('/api/etat')).json();
+    document.documentElement.style.setProperty('--c', e.couleur);
+    $('version').textContent = e.version;
+    $('titre').textContent = e.titre;
+    if ($('choix').childElementCount) return;
+    e.choix.forEach((nom, i) => {
+      const b = document.createElement('button');
+      b.className = 'choix'; b.textContent = nom; b.setAttribute('aria-pressed', 'false');
+      b.onclick = () => voter(i, b);
+      $('choix').append(b);
+    });
+  } catch { $('titre').textContent = 'Connexion impossible, nouvel essai…'; }
+}
+async function voter(i, b) {
+  $('retour').textContent = 'Envoi…';
+  try {
+    const r = await fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ choix: i }) });
+    if (!r.ok) throw 0;
+    document.querySelectorAll('.choix').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    $('retour').textContent = 'Vote enregistré, regardez l’écran.';
+  } catch { $('retour').textContent = 'Le vote n’est pas passé. Réessayez.'; }
+}
+charger(); setInterval(charger, 5000);
+</script>
+</body>
+</html>

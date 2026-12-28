@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyVote, écran de la salle</title>
+<style>
+:root{--c:#891812}*{box-sizing:border-box}body{margin:0;font:18px/1.45 system-ui,sans-serif;background:#fbf7f1;color:#2a1512;min-height:100vh}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #f59e11;outline-offset:2px}
+body{display:grid;grid-template-columns:1fr 380px;min-height:100vh}main{padding:48px 56px;display:flex;flex-direction:column}aside{background:var(--c);color:#fff;padding:48px 40px;transition:background .6s}
+h1{font-size:44px;line-height:1.12;margin:0 0 36px;max-width:20em}.ligne{margin:0 0 26px}.nom{display:flex;justify-content:space-between;font-size:26px;font-weight:600;margin-bottom:8px}.fond{height:34px;background:#efe3d4;border-radius:6px;overflow:hidden}.barre{height:100%;width:0;background:var(--c);transition:width .5s,background .6s}
+.total{margin-top:auto;font-size:22px;color:#6b4f48}#qr{width:100%;background:#fff;border-radius:12px;display:block}aside h2{font-size:26px;margin:18px 0 26px}dl{margin:0;font-size:17px}dt{opacity:.8;margin-top:12px}dd{margin:0;font-weight:700;overflow-wrap:anywhere}@media(max-width:900px){body{display:block}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="titre">Chargement…</h1>
+<div id="lignes"></div>
+<div class="total" id="total"></div>
+</main>
+<aside>
+<img id="qr" src="/qr.svg" alt="QR code qui ouvre la page de vote">
+<h2>Scannez pour voter</h2>
+<dl>
+<dt>Version en ligne</dt><dd id="version">…</dd>
+<dt>Instance qui a répondu</dt><dd id="instance">…</dd>
+<dt>Votes gardés dans</dt><dd id="base">…</dd>
+<dt>Pages vues comptées par</dt><dd id="cache">…</dd>
+<dt>Exports envoyés vers</dt><dd id="stock">…</dd>
+</dl>
+</aside>
+<script>
+const $ = (id) => document.getElementById(id);
+async function tour() {
+  try {
+    const e = await (await fetch('/api/etat')).json();
+    document.documentElement.style.setProperty('--c', e.couleur);
+    $('titre').textContent = e.titre;
+    const total = e.votes.reduce((a, b) => a + b, 0);
+    if (!$('lignes').childElementCount) e.choix.forEach(() => {
+      const l = document.createElement('div'); l.className = 'ligne';
+      l.innerHTML = '<div class="nom"><span></span><span></span></div><div class="fond"><div class="barre"></div></div>';
+      $('lignes').append(l);
+    });
+    [...$('lignes').children].forEach((l, i) => {
+      const [nom, n] = l.querySelectorAll('.nom span');
+      nom.textContent = e.choix[i]; n.textContent = e.votes[i];
+      l.querySelector('.barre').style.width = (total ? 100 * e.votes[i] / total : 0) + '%';
+    });
+    $('total').textContent = `${total} vote${total > 1 ? 's' : ''}, ${e.vues} page${e.vues > 1 ? 's' : ''} vue${e.vues > 1 ? 's' : ''}`;
+    $('version').textContent = e.version;
+    $('instance').textContent = e.instance;
+    $('base').textContent = e.briques.postgresql ? 'PostgreSQL' : 'la mémoire (perdus au redémarrage)';
+    $('cache').textContent = e.briques.redis ? 'Redis' : 'chaque instance';
+    $('stock').textContent = e.briques.stockage ? 'Stockage objet S3' : 'nulle part pour l’instant';
+  } catch { $('total').textContent = 'Connexion perdue, nouvel essai…'; }
+}
+tour(); setInterval(tour, 1000);
+</script>
+</body>
+</html>

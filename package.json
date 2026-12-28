@@ -1,0 +1,14 @@
+{
+  "name": "skyvote",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application de démonstration Skycloud : un vote en direct dans la salle",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "aws4fetch": "^1.0.20",
+    "pg": "^8.13.0",
+    "qrcode": "^1.5.4",
+    "redis": "^4.7.0"
+  }
+}

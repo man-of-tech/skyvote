@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyVote, régie</title>
+<style>
+:root{--c:#891812}*{box-sizing:border-box}body{margin:0;font:18px/1.45 system-ui,sans-serif;background:#fbf7f1;color:#2a1512;min-height:100vh}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #f59e11;outline-offset:2px}
+main{max-width:620px;margin:0 auto;padding:36px 20px}h1{margin:0 0 6px}input{font:inherit;width:100%;padding:12px 14px;border:2px solid #e3d5c5;border-radius:10px;margin:6px 0 22px}.a{display:block;width:100%;text-align:left;margin:0 0 12px;padding:16px 18px;border:0;border-radius:10px;background:var(--c);color:#fff;font-weight:600}.a.s{background:#fff;color:inherit;border:2px solid #e3d5c5}#retour{font-weight:600;min-height:28px}
+</style>
+</head>
+<body>
+<main>
+<h1>Régie</h1>
+<p>Réservée au présentateur. Le code est la variable secrète CODE_REGIE du projet.</p>
+<label for="code">Code de la régie</label>
+<input id="code" type="password" autocomplete="off">
+<button class="a" data-a="charge">Occuper le processeur pendant 60 s (Monitoring)</button>
+<button class="a" data-a="erreur">Provoquer une erreur 500 (Journaux, Monitoring)</button>
+<button class="a" data-a="export">Déposer les votes dans le stockage S3</button>
+<button class="a s" data-a="vider">Remettre les votes à zéro</button>
+<p id="retour" role="status"></p>
+</main>
+<script>
+const retour = document.getElementById('retour');
+document.querySelectorAll('[data-a]').forEach((b) => b.onclick = async () => {
+  if (b.dataset.a === 'vider' && b.dataset.sur !== '1') { b.dataset.sur = '1'; b.textContent = 'Appuyez encore pour confirmer'; return; }
+  retour.textContent = '…';
+  try {
+    const r = await fetch('/api/regie/' + b.dataset.a, { method: 'POST', headers: { 'x-code-regie': encodeURIComponent(document.getElementById('code').value) } });
+    const c = await r.json();
+    retour.textContent = c.message ?? `Réponse ${r.status} : ${c.erreur}`;
+  } catch { retour.textContent = 'Pas de réponse.'; }
+  if (b.dataset.a === 'vider') { b.dataset.sur = ''; b.textContent = 'Remettre les votes à zéro'; }
+});
+</script>
+</body>
+</html>

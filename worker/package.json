@@ -1,0 +1,7 @@
+{
+  "name": "skyvote-veilleur",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tâche de fond de SkyVote : compte ses passages sur un disque persistant",
+  "scripts": { "start": "node index.js" }
+}

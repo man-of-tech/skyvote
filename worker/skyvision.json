@@ -1,0 +1,4 @@
+{
+  "start": "node index.js",
+  "disk": { "path": "/data", "sizeMB": 64 }
+}
